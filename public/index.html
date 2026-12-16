@@ -148,14 +148,14 @@ button,input{font:inherit;color:inherit}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* Y キーで開く読み物パネル */
-.ypanel{position:fixed;inset:0;z-index:50;display:flex;background:var(--panel)}
+.ypanel{position:fixed;inset:0;z-index:50;background:var(--panel);overflow-y:auto;overscroll-behavior:contain;outline:none;-webkit-overflow-scrolling:touch}
 .ypanel[hidden]{display:none}
-.ypanel-card{width:100%;height:100%;height:100dvh;display:flex;flex-direction:column;background:var(--panel);overflow:hidden;
+.ypanel-card{min-height:100%;display:flex;flex-direction:column;background:var(--panel);
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-.ypanel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(16px,4vw,48px);border-bottom:1px solid var(--line);font-weight:700}
+.ypanel-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(16px,4vw,48px);font-weight:700;background:color-mix(in oklch,var(--panel) 94%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .ypanel-head small{font-weight:400;color:var(--muted);font-size:.8rem}
-.ypanel-body{flex:1;min-height:0;overflow-y:auto;padding:24px clamp(16px,4vw,48px) 48px;font-size:1rem;line-height:1.9;overscroll-behavior:contain;max-width:1080px;width:100%;margin:0 auto}
-.ypanel-body:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ypanel-body{padding:24px clamp(16px,4vw,48px) 48px;font-size:1rem;line-height:1.9}
+.ypanel:focus,.ypanel:focus-visible,.ypanel-body:focus,.ypanel-body:focus-visible{outline:none}
 .ypanel-body h3{font-size:1rem;margin:1.6em 0 .4em}
 .ypanel-body h3:first-child{margin-top:0}
 .ypanel-body p{margin:0 0 1em}
@@ -164,7 +164,7 @@ button,input{font:inherit;color:inherit}
 .ypanel-brand{font-size:.95rem;letter-spacing:.02em;color:var(--muted)}
 #yClose{height:34px;gap:6px}
 #yClose kbd{font:inherit;font-size:.75rem;padding:0 6px;border:1px solid var(--line);border-radius:5px;background:var(--bg)}
-.read-progress{flex:none;height:3px;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)}
+.read-progress{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)}
 .ypanel-body{font-size:1.0625rem;line-height:2.05;color:var(--ink)}
 .post{max-width:860px;margin:0 auto}
 .post-head{padding:12px 0 28px;border-bottom:1px solid var(--line);margin-bottom:36px}
@@ -283,12 +283,11 @@ dialog .note{padding:10px 0 0}
   </form>
 </dialog>
 
-<div class="ypanel" id="yPanel" hidden>
+<div class="ypanel" id="yPanel" tabindex="-1" hidden>
   <section class="ypanel-card" role="dialog" aria-modal="true" aria-labelledby="yTitle">
-    <div class="ypanel-head"><span class="ypanel-brand" id="yTitle">YouTubeサーチブログ</span><button type="button" class="btn" id="yClose">閉じる <kbd>Y</kbd></button></div>
-    <div class="read-progress" id="yProgress"></div>
+    <div class="ypanel-head"><span class="ypanel-brand" id="yTitle">YouTubeサーチブログ</span><button type="button" class="btn" id="yClose">閉じる <kbd>Y</kbd></button><div class="read-progress" id="yProgress"></div></div>
     <div class="ypanel-body" tabindex="0">
-<article class="post" data-title="動画と注意の考察" hidden>
+<article class="post" data-title="動画と注意の考察" data-head="ESSAY · 注意のしくみ" hidden>
       <header class="post-head">
         <p class="post-kicker">ESSAY</p>
         <h1 class="post-title">動画と注意の考察</h1>
@@ -322,7 +321,7 @@ dialog .note{padding:10px 0 0}
       
       <footer class="post-foot">ここまでです。Y キーで閉じて、また戻ってきてください。</footer>
     </article>
-<article class="post" data-title="働く意味" hidden>
+<article class="post" data-title="働く意味" data-head="ESSAY · 働くということ" hidden>
       <header class="post-head">
         <p class="post-kicker">ESSAY</p>
         <h1 class="post-title">働く意味</h1>
@@ -345,7 +344,7 @@ dialog .note{padding:10px 0 0}
       <p>働く意味は、一つの答えに決まるものではない。生活を支えるため、誰かを助けるため、自分を試すため。時期によって、その答えは変わっていく。大切なのは、今の自分にとっての意味を、ときどき立ち止まって問い直すことではないだろうか。</p>
       <footer class="post-foot">ここまでです。Y キーで閉じて、また戻ってきてください。</footer>
     </article>
-<article class="post" data-title="どんな仕事があるのか" hidden>
+<article class="post" data-title="どんな仕事があるのか" data-head="NOTE · 仕事の地図" hidden>
       <header class="post-head">
         <p class="post-kicker">NOTE</p>
         <h1 class="post-title">どんな仕事があるのか</h1>
@@ -366,7 +365,7 @@ dialog .note{padding:10px 0 0}
       <p>仕事の種類は、分けようとするとすぐに重なり合ってしまう。一つの仕事の中に、ものづくりも、人を支えることも、伝えることも含まれていることが多い。どの仕事が自分に合うかを考えるとき、名前の付いた職業だけでなく、その中にある行為そのものに目を向けてみると、選択肢は少し広がるかもしれない。</p>
       <footer class="post-foot">ここまでです。Y キーで閉じて、また戻ってきてください。</footer>
     </article>
-<article class="post" data-title="YouTubeサーチブログ" hidden>
+<article class="post" data-title="YouTubeサーチブログ" data-head="ABOUT · このページについて" hidden>
       <header class="post-head">
         <p class="post-kicker">ABOUT</p>
         <h1 class="post-title">YouTubeサーチブログ</h1>
@@ -777,8 +776,8 @@ const yPanel = $('#yPanel');
 const yBody = yPanel.querySelector('.ypanel-body');
 const yProgress = $('#yProgress');
 function updateProgress(){
-  const max = yBody.scrollHeight - yBody.clientHeight;
-  yProgress.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, yBody.scrollTop / max) : 0) + ')';
+  const max = yPanel.scrollHeight - yPanel.clientHeight;
+  yProgress.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, yPanel.scrollTop / max) : 0) + ')';
 }
 const SITE_NAME = 'YouTubeサーチブログ';
 let titleBeforeBlog = null;
@@ -795,15 +794,17 @@ function setYPanel(open){
   yPanel.hidden = !open;
   if (open){
     titleBeforeBlog = document.title;
-    const t = pickPost().dataset.title;
+    const post = pickPost();
+    const t = post.dataset.title;
+    $('#yTitle').textContent = post.dataset.head;
     document.title = t === SITE_NAME ? SITE_NAME : t + ' | ' + SITE_NAME;
-    yBody.scrollTop = 0; updateProgress(); yBody.focus();
+    yPanel.scrollTop = 0; updateProgress(); yPanel.focus();
   } else {
     if (titleBeforeBlog !== null) document.title = titleBeforeBlog;
-    if (document.activeElement === yBody) document.activeElement.blur();
+    if (document.activeElement === yPanel) document.activeElement.blur();
   }
 }
-yBody.addEventListener('scroll', updateProgress, { passive: true });
+yPanel.addEventListener('scroll', updateProgress, { passive: true });
 $('#yClose').addEventListener('click', () => setYPanel(false));
 document.addEventListener('keydown', e => {
   if (!yPanel.hidden && e.key === 'Escape'){ e.preventDefault(); setYPanel(false); return; }
