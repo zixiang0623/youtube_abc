@@ -175,6 +175,19 @@ button,input{font:inherit;color:inherit}
 .post h3{font-size:1.4rem;line-height:1.4;letter-spacing:-.01em;margin:2.2em 0 .7em;padding-left:14px;border-left:4px solid var(--accent)}
 .post p{margin:0 0 1.3em}
 .post-foot{margin-top:48px;padding-top:24px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem;text-align:center}
+.post-actions{display:flex;flex-wrap:wrap;gap:8px;margin:32px 0 16px}
+.post-like[aria-pressed=true]{color:var(--accent);border-color:color-mix(in oklch,var(--accent) 45%,var(--line))}
+.post-like[aria-pressed=true] svg{fill:currentColor}
+.post-tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 28px}
+.post-tags span{padding:3px 11px;border-radius:999px;background:var(--hover);color:var(--muted);font-size:.8rem}
+.post-pager{display:flex;gap:12px;margin:0 0 28px}
+.post-pager .btn{flex:1}
+.post-subscribe{display:flex;flex-wrap:wrap;gap:8px;padding:20px;border:1px solid var(--line);border-radius:var(--r-md);margin:0 0 8px}
+.post-subscribe input{flex:1 1 220px;height:42px;padding:0 12px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--bg);color:inherit;font:inherit}
+.post-subscribe .btn{height:42px}
+.ytoast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;pointer-events:none;background:var(--ink);color:var(--panel);
+  padding:10px 18px;border-radius:999px;font-size:.88rem;transition:opacity .2s,transform .2s;z-index:60;white-space:nowrap}
+.ytoast.show{opacity:1;transform:translate(-50%,0)}
 
 /* dialog */
 dialog{width:min(460px,calc(100vw - 32px));padding:24px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel);color:var(--ink);
@@ -319,6 +332,22 @@ dialog .note{padding:10px 0 0}
       <p>結局のところ、どの動画を選ぶかよりも、選んだあとに何を感じ、何を持ち帰るかが大切なのだろう。速さと深さのあいだで、自分にとって適切な速度を探すこと。目立つものだけでなく、静かな余白にも目を向けること。そして、一度見たものに立ち戻ること。</p>
       <p>Yキーで一度立ち止まり、また戻る。その往復そのものが、小さな思考の練習になるかもしれない。画面の外に出て、また画面に戻ってくる。そのたびに、同じ景色が少しだけ違って見えるはずである。</p>
       
+      <div class="post-actions">
+        <button class="btn post-like" type="button" data-like aria-pressed="false"><span data-icon="heart" data-size="16"></span>いいね <span data-like-count>12</span></button>
+        <button class="btn" type="button" data-dummy="シェア"><span data-icon="share-2" data-size="16"></span>シェア</button>
+        <button class="btn" type="button" data-dummy="保存"><span data-icon="bookmark" data-size="16"></span>保存</button>
+        <button class="btn" type="button" data-dummy="コメント"><span data-icon="message-circle" data-size="16"></span>コメント</button>
+      </div>
+      <div class="post-tags"><span>#考察</span><span>#エッセイ</span><span>#注意</span></div>
+      <nav class="post-pager">
+        <button class="btn" type="button" data-pager="-1"><span data-icon="chevron-left" data-size="16"></span>前の記事</button>
+        <button class="btn" type="button" data-pager="1">次の記事<span data-icon="chevron-right" data-size="16"></span></button>
+      </nav>
+      <form class="post-subscribe" data-dummy-form>
+        <label class="sr" for="sub-0">メールアドレス</label>
+        <input id="sub-0" type="email" placeholder="メールアドレスで更新を受け取る" required>
+        <button class="btn primary" type="submit"><span data-icon="mail" data-size="16"></span>購読する</button>
+      </form>
       <footer class="post-foot">ここまでです。Y キーで閉じて、また戻ってきてください。</footer>
     </article>
 <article class="post" data-title="働く意味" data-head="ESSAY · 働くということ" hidden>
@@ -342,6 +371,22 @@ dialog .note{padding:10px 0 0}
       <p>働くことは、自分を変えていくための練習の場でもある。失敗した日の悔しさ、うまくいった日の小さな誇り。その積み重ねが、次の仕事への向き合い方を少しずつ変えていく。</p>
       <h3>まとめにかえて</h3>
       <p>働く意味は、一つの答えに決まるものではない。生活を支えるため、誰かを助けるため、自分を試すため。時期によって、その答えは変わっていく。大切なのは、今の自分にとっての意味を、ときどき立ち止まって問い直すことではないだろうか。</p>
+      <div class="post-actions">
+        <button class="btn post-like" type="button" data-like aria-pressed="false"><span data-icon="heart" data-size="16"></span>いいね <span data-like-count>8</span></button>
+        <button class="btn" type="button" data-dummy="シェア"><span data-icon="share-2" data-size="16"></span>シェア</button>
+        <button class="btn" type="button" data-dummy="保存"><span data-icon="bookmark" data-size="16"></span>保存</button>
+        <button class="btn" type="button" data-dummy="コメント"><span data-icon="message-circle" data-size="16"></span>コメント</button>
+      </div>
+      <div class="post-tags"><span>#エッセイ</span><span>#働くこと</span></div>
+      <nav class="post-pager">
+        <button class="btn" type="button" data-pager="-1"><span data-icon="chevron-left" data-size="16"></span>前の記事</button>
+        <button class="btn" type="button" data-pager="1">次の記事<span data-icon="chevron-right" data-size="16"></span></button>
+      </nav>
+      <form class="post-subscribe" data-dummy-form>
+        <label class="sr" for="sub-1">メールアドレス</label>
+        <input id="sub-1" type="email" placeholder="メールアドレスで更新を受け取る" required>
+        <button class="btn primary" type="submit"><span data-icon="mail" data-size="16"></span>購読する</button>
+      </form>
       <footer class="post-foot">ここまでです。Y キーで閉じて、また戻ってきてください。</footer>
     </article>
 <article class="post" data-title="どんな仕事があるのか" data-head="NOTE · 仕事の地図" hidden>
@@ -363,6 +408,22 @@ dialog .note{padding:10px 0 0}
       <p>畑を耕す人、海で魚を獲る人、機械の調子を見る人、山を歩いて木を育てる人。自然や機械は思い通りにならないことが多く、そこに向き合う時間は忍耐と観察を要する。その分、うまくいったときの実感は深いものになる。</p>
       <h3>まとめにかえて</h3>
       <p>仕事の種類は、分けようとするとすぐに重なり合ってしまう。一つの仕事の中に、ものづくりも、人を支えることも、伝えることも含まれていることが多い。どの仕事が自分に合うかを考えるとき、名前の付いた職業だけでなく、その中にある行為そのものに目を向けてみると、選択肢は少し広がるかもしれない。</p>
+      <div class="post-actions">
+        <button class="btn post-like" type="button" data-like aria-pressed="false"><span data-icon="heart" data-size="16"></span>いいね <span data-like-count>5</span></button>
+        <button class="btn" type="button" data-dummy="シェア"><span data-icon="share-2" data-size="16"></span>シェア</button>
+        <button class="btn" type="button" data-dummy="保存"><span data-icon="bookmark" data-size="16"></span>保存</button>
+        <button class="btn" type="button" data-dummy="コメント"><span data-icon="message-circle" data-size="16"></span>コメント</button>
+      </div>
+      <div class="post-tags"><span>#ノート</span><span>#仕事</span></div>
+      <nav class="post-pager">
+        <button class="btn" type="button" data-pager="-1"><span data-icon="chevron-left" data-size="16"></span>前の記事</button>
+        <button class="btn" type="button" data-pager="1">次の記事<span data-icon="chevron-right" data-size="16"></span></button>
+      </nav>
+      <form class="post-subscribe" data-dummy-form>
+        <label class="sr" for="sub-2">メールアドレス</label>
+        <input id="sub-2" type="email" placeholder="メールアドレスで更新を受け取る" required>
+        <button class="btn primary" type="submit"><span data-icon="mail" data-size="16"></span>購読する</button>
+      </form>
       <footer class="post-foot">ここまでです。Y キーで閉じて、また戻ってきてください。</footer>
     </article>
 <article class="post" data-title="YouTubeサーチブログ" data-head="ABOUT · このページについて" hidden>
@@ -383,10 +444,27 @@ dialog .note{padding:10px 0 0}
       <p>サーバーの役割は、YouTubeとの通信を中継することだけに絞っています。できるだけ小さく、わかりやすい形で保つことを大切にしています。</p>
       <h3>まとめにかえて</h3>
       <p>動画を探すという小さな行為にも、ちょっとした工夫や気遣いを込めることができる。このページが、そのことを考えるきっかけになれば嬉しいです。</p>
+      <div class="post-actions">
+        <button class="btn post-like" type="button" data-like aria-pressed="false"><span data-icon="heart" data-size="16"></span>いいね <span data-like-count>3</span></button>
+        <button class="btn" type="button" data-dummy="シェア"><span data-icon="share-2" data-size="16"></span>シェア</button>
+        <button class="btn" type="button" data-dummy="保存"><span data-icon="bookmark" data-size="16"></span>保存</button>
+        <button class="btn" type="button" data-dummy="コメント"><span data-icon="message-circle" data-size="16"></span>コメント</button>
+      </div>
+      <div class="post-tags"><span>#お知らせ</span><span>#このブログ</span></div>
+      <nav class="post-pager">
+        <button class="btn" type="button" data-pager="-1"><span data-icon="chevron-left" data-size="16"></span>前の記事</button>
+        <button class="btn" type="button" data-pager="1">次の記事<span data-icon="chevron-right" data-size="16"></span></button>
+      </nav>
+      <form class="post-subscribe" data-dummy-form>
+        <label class="sr" for="sub-3">メールアドレス</label>
+        <input id="sub-3" type="email" placeholder="メールアドレスで更新を受け取る" required>
+        <button class="btn primary" type="submit"><span data-icon="mail" data-size="16"></span>購読する</button>
+      </form>
       <footer class="post-foot">ここまでです。Y キーで閉じて、また戻ってきてください。</footer>
     </article>
     </div>
   </section>
+  <div class="ytoast" id="yToast" role="status" aria-live="polite"></div>
 </div>
 
 <script>
@@ -404,6 +482,11 @@ const ICONS = {
   'chevron-right': '<path d="m9 18 6-6-6-6"/>',
   'circle-alert': '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
   'check': '<path d="M20 6 9 17l-5-5"/>',
+  'heart': '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  'share-2': '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>',
+  'bookmark': '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',
+  'message-circle': '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+  'mail': '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
   'trash-2': '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>'
 };
 function svg(name, size){
@@ -782,22 +865,33 @@ function updateProgress(){
 const SITE_NAME = 'YouTubeサーチブログ';
 let titleBeforeBlog = null;
 let lastPost = -1;
-function pickPost(){
+function pickIndex(){
+  const n = yBody.querySelectorAll('.post').length;
+  let i = Math.floor(Math.random() * n);
+  if (n > 1 && i === lastPost) i = (i + 1) % n;
+  return i;
+}
+function showPost(i){
   const posts = [...yBody.querySelectorAll('.post')];
-  let i = Math.floor(Math.random() * posts.length);
-  if (posts.length > 1 && i === lastPost) i = (i + 1) % posts.length;
   lastPost = i;
   posts.forEach((p, k) => { p.hidden = k !== i; });
-  return posts[i];
+  const post = posts[i];
+  const t = post.dataset.title;
+  $('#yTitle').textContent = post.dataset.head;
+  document.title = t === SITE_NAME ? SITE_NAME : t + ' | ' + SITE_NAME;
+  return post;
+}
+function movePost(dir){
+  const posts = [...yBody.querySelectorAll('.post')];
+  const cur = Math.max(0, posts.findIndex(p => !p.hidden));
+  showPost((cur + dir + posts.length) % posts.length);
+  yPanel.scrollTop = 0; updateProgress();
 }
 function setYPanel(open){
   yPanel.hidden = !open;
   if (open){
     titleBeforeBlog = document.title;
-    const post = pickPost();
-    const t = post.dataset.title;
-    $('#yTitle').textContent = post.dataset.head;
-    document.title = t === SITE_NAME ? SITE_NAME : t + ' | ' + SITE_NAME;
+    showPost(pickIndex());
     yPanel.scrollTop = 0; updateProgress(); yPanel.focus();
   } else {
     if (titleBeforeBlog !== null) document.title = titleBeforeBlog;
@@ -814,7 +908,36 @@ document.addEventListener('keydown', e => {
   e.preventDefault();
   setYPanel(yPanel.hidden);
 });
-yPanel.addEventListener('click', e => { if (e.target === yPanel) setYPanel(false); });
+yPanel.addEventListener('click', e => {
+  if (e.target === yPanel) { setYPanel(false); return; }
+  const like = e.target.closest('[data-like]');
+  if (like){
+    const on = like.getAttribute('aria-pressed') !== 'true';
+    like.setAttribute('aria-pressed', String(on));
+    const c = like.querySelector('[data-like-count]');
+    c.textContent = (+c.textContent) + (on ? 1 : -1);
+    return;
+  }
+  const pager = e.target.closest('[data-pager]');
+  if (pager){ movePost(+pager.dataset.pager); return; }
+  const d = e.target.closest('[data-dummy]');
+  if (d){ toast('「' + d.dataset.dummy + '」はダミーです'); }
+});
+yPanel.addEventListener('submit', e => {
+  const f = e.target.closest('[data-dummy-form]');
+  if (!f) return;
+  e.preventDefault();
+  f.reset();
+  toast('購読はダミーです（送信されていません）');
+});
+const yToast = $('#yToast');
+let toastTimer = null;
+function toast(msg){
+  yToast.textContent = msg;
+  yToast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => yToast.classList.remove('show'), 1600);
+}
 
 /* ---------- settings dialog ---------- */
 const dlg = $('#settings');
