@@ -1,23 +1,46 @@
 # youtube_abc
 
-YouTube 動画をキーワードで検索し、埋め込みプレーヤーで再生する単一 HTML ページです。
+YouTube 動画をキーワードで検索し、埋め込みプレーヤーで再生するページです。
 
-- ビューアー本体: `public/index.html`(1 枚で完結)
-- 配信: Cloudflare Workers の静的アセット(`wrangler.jsonc` の `assets.directory` が `./public`)
-- キーワード検索には YouTube Data API v3 のキーが必要です(画面右上の鍵ボタンから設定。キーはブラウザ内にだけ保存されます)
-- YouTube の URL を貼り付けると、キーなしでそのまま再生できます
+- 画面: `public/index.html`(1 枚で完結)
+- 中継: `src/worker.js`(`/api/*` を受け、YouTube Data API へ中継)
+- 配信: Cloudflare Workers(`wrangler.jsonc`)
+
+## 構成と仕組み
+
+キーワード検索は、ブラウザから直接 YouTube へ行かず、Worker を経由します。
+
+1. 画面右上の鍵ボタンからアクセスパスワードを入力(このブラウザにだけ保存)
+2. 検索のたびに、パスワードを `x-api-password` ヘッダーで Worker へ送る
+3. Worker がパスワードを `API_Password` と照合し、一致したときだけ `YouTube_API` を使って YouTube に問い合わせる
+
+YouTube の API キーはブラウザに届きません。URL を貼り付けての再生はパスワード不要です。
+
+## Cloudflare の変数(必須)
+
+Workers & Pages → このプロジェクト → Settings → Variables and Secrets に、次の 2 つを追加してください(Secret 推奨)。
+
+| 名前 | 役割 |
+| --- | --- |
+| `YouTube_API` | YouTube Data API v3 のキー |
+| `API_Password` | 本人確認用のパスワード |
+
+名前は大文字小文字も含めて一致させてください。
 
 ## ローカルで動かす
 
-```bash
-npm install
-npx wrangler dev
+`.dev.vars`(git には入りません)に次を書いて `npx wrangler dev` を実行します。
+
+```
+YouTube_API=ここにYouTubeのAPIキー
+API_Password=ここに任意のパスワード
 ```
 
 ## デプロイ
 
 ```bash
+npm install
 npx wrangler deploy
 ```
 
-`http://localhost` などの単純な `file://` での表示は YouTube 側でエラー 153 になることがあるため、必ず http(s) 経由で開いてください。
+`file://` で直接開くと YouTube の埋め込みがエラー 153 になることがあるため、必ず http(s) 経由で開いてください。

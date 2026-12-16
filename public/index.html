@@ -191,7 +191,7 @@ dialog .note{padding:10px 0 0}
     </div>
     <button id="goBtn" class="btn primary tall" type="submit"><span class="label">検索</span><span class="ic-slot" data-icon="search" data-size="18" data-mobile-only></span></button>
   </form>
-  <button id="settingsBtn" class="icon-btn" type="button" aria-label="APIキーの設定" title="APIキーの設定"><span data-icon="key-round" data-size="20"></span></button>
+  <button id="settingsBtn" class="icon-btn" type="button" aria-label="アクセスパスワードの設定" title="アクセスパスワードの設定"><span data-icon="key-round" data-size="20"></span></button>
 </header>
 
 <main class="layout">
@@ -240,13 +240,13 @@ dialog .note{padding:10px 0 0}
 
 <dialog id="settings" aria-labelledby="sTitle">
   <form id="keyForm">
-    <h2 id="sTitle">YouTube Data API キー</h2>
-    <p>キーワード検索には API キーが必要です。Google Cloud で YouTube Data API v3 を有効にして、API キーを発行してください。キーはこのブラウザの中にだけ保存され、検索するときに YouTube の API へ直接送られます。</p>
-    <label for="keyInput">API キー</label>
-    <input id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="AIza...">
+    <h2 id="sTitle">アクセスパスワード</h2>
+    <p>キーワード検索には、本人確認用のアクセスパスワードが必要です。パスワードはこのブラウザにだけ保存され、検索のたびにサーバーへ送られます。YouTube の API キーは画面に出ず、サーバー側で使われます。</p>
+    <label for="keyInput">アクセスパスワード</label>
+    <input id="keyInput" type="password" autocomplete="current-password" spellcheck="false" placeholder="パスワード">
     <p class="note" id="keyStatus" role="status" aria-live="polite"></p>
     <div class="row">
-      <button type="button" class="btn danger" id="keyClear">キーを削除</button>
+      <button type="button" class="btn danger" id="keyClear">パスワードを削除</button>
       <span class="grow"></span>
       <button type="button" class="btn" id="keyClose">閉じる</button>
       <button type="submit" class="btn primary" id="keySave">保存</button>
@@ -335,7 +335,7 @@ function parseVideoId(input){
 
 /* ---------- state ---------- */
 const state = {
-  key: store.get('yt.key', ''),
+  key: store.get('yt.pass', ''),
   query: '',
   next: '',
   results: [],
@@ -346,8 +346,8 @@ const state = {
 };
 
 /* ---------- API ---------- */
-async function api(path, params){
-  const r = await fetch('https://www.googleapis.com/youtube/v3/' + path + '?' + params);
+async function api(path, params, pass){
+  const r = await fetch('/api/' + path + '?' + params, { headers: { 'x-api-password': pass !== undefined ? pass : state.key } });
   let j = {};
   try{ j = await r.json(); }catch(e){}
   if (!r.ok){
@@ -360,7 +360,8 @@ async function api(path, params){
 }
 function friendlyError(e){
   if (e && e.reason === 'quotaExceeded') return '本日の API 利用上限に達しました。明日になるとリセットされます。URL を貼り付ける再生は引き続き使えます。';
-  if (e && (e.reason === 'keyInvalid' || e.reason === 'API_KEY_INVALID' || e.status === 400)) return 'API キーが正しくありません。右上の鍵ボタンから確認してください。';
+  if (e && e.status === 401) return 'パスワードが正しくありません。右上の鍵ボタンから入力し直してください。';
+  if (e && (e.reason === 'misconfigured' || e.reason === 'keyInvalid' || e.status === 400)) return 'サーバーの API キー設定に問題があります。Cloudflare の変数 YouTube_API を確認してください。';
   if (e && e.status === 403) return 'API キーの利用が許可されていません。YouTube Data API v3 が有効か、キーの制限設定を確認してください。';
   if (e instanceof TypeError) return 'ネットワークに接続できませんでした。接続を確認して、もう一度お試しください。';
   return '検索に失敗しました。' + ((e && e.message) ? '(' + e.message + ')' : '');
@@ -439,7 +440,7 @@ function markCurrent(){
 /* ---------- search ---------- */
 async function search(q, more){
   if (!state.key){
-    setNote('キーワード検索には API キーの設定が必要です。右上の鍵ボタンから設定してください。URL の貼り付けだけならキーなしで使えます。', 'error');
+    setNote('キーワード検索にはアクセスパスワードが必要です。右上の鍵ボタンから入力してください。URL の貼り付けだけならパスワードなしで使えます。', 'error');
     showTab('results');
     openSettings();
     return;
@@ -454,10 +455,10 @@ async function search(q, more){
   try{
     const p = new URLSearchParams({
       part: 'snippet', type: 'video', q: q, maxResults: '20',
-      videoEmbeddable: 'true', regionCode: 'JP', relevanceLanguage: 'ja', key: state.key
+      videoEmbeddable: 'true', regionCode: 'JP', relevanceLanguage: 'ja'
     });
     if (more && state.next) p.set('pageToken', state.next);
-    const j = await api('search', p);
+    const j = await api('yt/search', p);
     let items = (j.items || []).filter(i => i.id && i.id.videoId).map(i => {
       const th = i.snippet.thumbnails || {};
       return {
@@ -474,7 +475,7 @@ async function search(q, more){
     state.next = j.nextPageToken || '';
     if (items.length){
       try{
-        const d = await api('videos', new URLSearchParams({ part: 'contentDetails', id: items.map(i => i.id).join(','), key: state.key }));
+        const d = await api('yt/videos', new URLSearchParams({ part: 'contentDetails', id: items.map(i => i.id).join(',') }));
         const map = {};
         (d.items || []).forEach(v => { map[v.id] = v.contentDetails && v.contentDetails.duration; });
         items.forEach(i => { i.duration = fmtDuration(map[i.id]); });
@@ -647,27 +648,27 @@ function setKeyStatus(text, kind){
 }
 function openSettings(){
   $('#keyInput').value = state.key;
-  setKeyStatus(state.key ? '保存済みのキーを使っています。' : '', state.key ? 'ok' : '');
+  setKeyStatus(state.key ? 'パスワードは保存済みです。' : '', state.key ? 'ok' : '');
   if (typeof dlg.showModal === 'function'){ if (!dlg.open) dlg.showModal(); }
   setTimeout(() => $('#keyInput').focus(), 0);
 }
 $('#settingsBtn').addEventListener('click', openSettings);
 $('#keyClose').addEventListener('click', () => dlg.close());
 $('#keyClear').addEventListener('click', () => {
-  state.key = ''; store.del('yt.key');
+  state.key = ''; store.del('yt.pass');
   $('#keyInput').value = '';
-  setKeyStatus('キーを削除しました。', 'ok');
+  setKeyStatus('パスワードを削除しました。', 'ok');
   refreshKeyBadge();
 });
 $('#keyForm').addEventListener('submit', async e => {
   e.preventDefault();
   const k = $('#keyInput').value.trim();
-  if (!k){ setKeyStatus('API キーを入力してください。', 'error'); return; }
+  if (!k){ setKeyStatus('パスワードを入力してください。', 'error'); return; }
   const btn = $('#keySave'); btn.disabled = true;
-  setKeyStatus('キーを確認しています…', 'loading');
+  setKeyStatus('パスワードを確認しています…', 'loading');
   try{
-    await api('videos', new URLSearchParams({ part: 'id', id: 'dQw4w9WgXcQ', key: k }));
-    state.key = k; store.set('yt.key', k);
+    await api('auth', new URLSearchParams(), k);
+    state.key = k; store.set('yt.pass', k);
     refreshKeyBadge();
     setKeyStatus('保存しました。', 'ok');
     setTimeout(() => { dlg.close(); if (state.query && !state.results.length) search(state.query, false); else $('#q').focus(); }, 500);
@@ -683,7 +684,7 @@ refreshKeyBadge();
 renderHistory();
 setNote(state.key
   ? 'キーワードを入力して検索すると、ここに動画が並びます。'
-  : 'キーワード検索には API キーの設定が必要です(右上の鍵ボタン)。YouTube の URL を貼り付ける再生は、キーなしで使えます。');
+  : 'キーワード検索にはアクセスパスワードが必要です(右上の鍵ボタン)。YouTube の URL を貼り付ける再生は、パスワードなしで使えます。');
 })();
 </script>
 </body>
