@@ -160,6 +160,22 @@ button,input{font:inherit;color:inherit}
 .ypanel-body h3:first-child{margin-top:0}
 .ypanel-body p{margin:0 0 1em}
 
+/* ブログ風の記事レイアウト */
+.ypanel-brand{font-size:.95rem;letter-spacing:.02em;color:var(--muted)}
+#yClose{height:34px;gap:6px}
+#yClose kbd{font:inherit;font-size:.75rem;padding:0 6px;border:1px solid var(--line);border-radius:5px;background:var(--bg)}
+.read-progress{flex:none;height:3px;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)}
+.ypanel-body{font-size:1.0625rem;line-height:2.05;color:var(--ink)}
+.post{max-width:860px;margin:0 auto}
+.post-head{padding:12px 0 28px;border-bottom:1px solid var(--line);margin-bottom:36px}
+.post-kicker{margin:0 0 10px;font-size:.8rem;font-weight:700;letter-spacing:.12em;color:var(--accent)}
+.post-title{margin:0 0 14px;font-size:clamp(1.9rem,4.4vw,2.8rem);line-height:1.25;letter-spacing:-.02em;font-weight:700}
+.post-meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 22px;font-size:.85rem;color:var(--muted)}
+.post-lead{margin:0;font-size:1.15rem;line-height:1.85;color:var(--muted)}
+.post h3{font-size:1.4rem;line-height:1.4;letter-spacing:-.01em;margin:2.2em 0 .7em;padding-left:14px;border-left:4px solid var(--accent)}
+.post p{margin:0 0 1.3em}
+.post-foot{margin-top:48px;padding-top:24px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem;text-align:center}
+
 /* dialog */
 dialog{width:min(460px,calc(100vw - 32px));padding:24px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel);color:var(--ink);
   box-shadow:0 30px 80px -20px oklch(0.15 0.05 260 / .5)}
@@ -269,8 +285,15 @@ dialog .note{padding:10px 0 0}
 
 <div class="ypanel" id="yPanel" hidden>
   <section class="ypanel-card" role="dialog" aria-modal="true" aria-labelledby="yTitle">
-    <div class="ypanel-head"><span id="yTitle">動画と注意の考察</span><small>Y または Esc で閉じる</small></div>
-    <div class="ypanel-body" tabindex="0">
+    <div class="ypanel-head"><span class="ypanel-brand" id="yTitle">YouTubeサーチ・ブログ</span><button type="button" class="btn" id="yClose">閉じる <kbd>Y</kbd></button></div>
+    <div class="read-progress" id="yProgress"></div>
+    <div class="ypanel-body" tabindex="0"><article class="post">
+      <header class="post-head">
+        <p class="post-kicker">ESSAY</p>
+        <h1 class="post-title">動画と注意の考察</h1>
+        <p class="post-meta"><span>2026年12月16日</span><span>読了目安 7分</span><span>エッセイ</span></p>
+        <p class="post-lead">一本の動画を眺めるあいだ、私たちは何を選び、何を受け取っているのだろうか。速さ、関心、静けさ、そして繰り返し。小さな判断の積み重ねについて書いてみる。</p>
+      </header>
       <h3>注意という希少な資源</h3>
       <p>私たちは一本の動画を眺めながら、実は無数の選択を同時に行っている。次の再生ボタンを押すか、関連動画に目を移すか、それとも画面を閉じるか。その小さな判断の積み重ねが、ひとつの時間の使い方を形づくっていく。</p>
       <h3>再生のあとに残るもの</h3>
@@ -294,7 +317,8 @@ dialog .note{padding:10px 0 0}
       <h3>まとめにかえて</h3>
       <p>結局のところ、どの動画を選ぶかよりも、選んだあとに何を感じ、何を持ち帰るかが大切なのだろう。速さと深さのあいだで、自分にとって適切な速度を探すこと。目立つものだけでなく、静かな余白にも目を向けること。そして、一度見たものに立ち戻ること。</p>
       <p>Yキーで一度立ち止まり、また戻る。その往復そのものが、小さな思考の練習になるかもしれない。画面の外に出て、また画面に戻ってくる。そのたびに、同じ景色が少しだけ違って見えるはずである。</p>
-    </div>
+      <footer class="post-foot">ここまでです。Y キーで閉じて、また戻ってきてください。</footer>
+    </article></div>
   </section>
 </div>
 
@@ -683,11 +707,18 @@ $('#q').addEventListener('keydown', e => { if (e.key === 'Escape') e.target.blur
 /* ---------- Y キーで読み物パネルを開閉 ---------- */
 const yPanel = $('#yPanel');
 const yBody = yPanel.querySelector('.ypanel-body');
+const yProgress = $('#yProgress');
+function updateProgress(){
+  const max = yBody.scrollHeight - yBody.clientHeight;
+  yProgress.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, yBody.scrollTop / max) : 0) + ')';
+}
 function setYPanel(open){
   yPanel.hidden = !open;
-  if (open){ yBody.scrollTop = 0; yBody.focus(); }
+  if (open){ yBody.scrollTop = 0; updateProgress(); yBody.focus(); }
   else if (document.activeElement === yBody) document.activeElement.blur();
 }
+yBody.addEventListener('scroll', updateProgress, { passive: true });
+$('#yClose').addEventListener('click', () => setYPanel(false));
 document.addEventListener('keydown', e => {
   if (!yPanel.hidden && e.key === 'Escape'){ e.preventDefault(); setYPanel(false); return; }
   if (!e.key || e.key.toLowerCase() !== 'y' || e.metaKey || e.ctrlKey || e.altKey) return;
