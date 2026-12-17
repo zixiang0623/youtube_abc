@@ -160,6 +160,17 @@ button,input{font:inherit;color:inherit}
 .ypanel-body h3:first-child{margin-top:0}
 .ypanel-body p{margin:0 0 1em}
 
+/* 利用規約への同意画面 */
+.tgate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:color-mix(in oklch,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.tgate[hidden]{display:none}
+.tgate-card{width:min(720px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;gap:12px;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 30px 80px -20px oklch(0.15 0.05 260 / .5)}
+.tgate-card h2{margin:0;font-size:1.15rem}
+.tgate-card p{margin:0;color:var(--muted);font-size:.92rem}
+.tgate-frame{flex:1;min-height:180px;width:100%;border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg)}
+.tgate-check{display:flex;align-items:center;gap:8px;font-size:.92rem;cursor:pointer}
+.tgate-check input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.tgate-actions{display:flex;justify-content:flex-end}
+
 /* ブログ風の記事レイアウト */
 .ypanel-brand{font-size:.95rem;letter-spacing:.02em;color:var(--muted)}
 #yClose{height:34px;gap:6px}
@@ -222,6 +233,15 @@ dialog .note{padding:10px 0 0}
 </style>
 </head>
 <body>
+<div class="tgate" id="termsGate" hidden role="dialog" aria-modal="true" aria-labelledby="tgTitle">
+  <div class="tgate-card">
+    <h2 id="tgTitle">利用規約への同意</h2>
+    <p>このページを使うには、利用規約に同意してください。下の規約を読んでから、チェックを入れてください。</p>
+    <iframe class="tgate-frame" src="/terms.html" title="利用規約"></iframe>
+    <label class="tgate-check"><input type="checkbox" id="termsCheck"> 利用規約に同意します</label>
+    <div class="tgate-actions"><button type="button" class="btn primary tall" id="termsAgree" disabled>同意して始める</button></div>
+  </div>
+</div>
 
 <header class="bar">
   <h1 class="brand"><span class="ic-slot" data-icon="youtube" data-size="26"></span><span>YouTubeサーチ</span></h1>
@@ -903,6 +923,7 @@ $('#yClose').addEventListener('click', () => setYPanel(false));
 document.addEventListener('keydown', e => {
   if (!yPanel.hidden && e.key === 'Escape'){ e.preventDefault(); setYPanel(false); return; }
   if (!e.key || e.key.toLowerCase() !== 'y' || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!termsGate.hidden) return;
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
   if (dlg.open) return;
   e.preventDefault();
@@ -994,7 +1015,32 @@ async function checkAccess(){
 }
 setInterval(checkAccess, 60000);
 
+/* ---------- 利用規約への同意 ---------- */
+// 規約を改定したときは、この番号を変えると再度同意が必要になる
+const TERMS_VERSION = '1.0';
+const termsGate = $('#termsGate');
+const termsCheck = $('#termsCheck');
+const termsAgree = $('#termsAgree');
+function setAppInert(on){
+  document.querySelectorAll('.bar, .layout').forEach(el => { el.inert = on; });
+}
+function openTerms(){
+  termsGate.hidden = false;
+  setAppInert(true);
+  termsCheck.checked = false;
+  termsAgree.disabled = true;
+}
+termsCheck.addEventListener('change', () => { termsAgree.disabled = !termsCheck.checked; });
+termsAgree.addEventListener('click', () => {
+  if (!termsCheck.checked) return;
+  store.set('yt.terms', TERMS_VERSION);
+  termsGate.hidden = true;
+  setAppInert(false);
+  $('#q').focus();
+});
+
 /* ---------- init ---------- */
+if (store.get('yt.terms', '') !== TERMS_VERSION) openTerms();
 refreshKeyBadge();
 renderHistory();
 setNote(state.key

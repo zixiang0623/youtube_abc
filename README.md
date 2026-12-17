@@ -6,6 +6,10 @@ YouTube 動画をキーワードで検索し、埋め込みプレーヤーで再
 - 中継: `src/worker.js`(`/api/*` を受け、YouTube Data API へ中継)
 - 配信: Cloudflare Workers(`wrangler.jsonc`)
 
+## 利用規約
+
+規約は `public/terms.html` の 1 ファイルにまとめています。初回アクセス時に同意しないと、検索や再生はできません。同意の記録は `yt.terms` としてブラウザに保存されます。規約を改定したときは、`public/index.html` の `TERMS_VERSION` の番号を上げると、次回から再度同意が求められます。
+
 ## 構成と仕組み
 
 キーワード検索は、ブラウザから直接 YouTube へ行かず、Worker を経由します。
