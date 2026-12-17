@@ -188,10 +188,10 @@ const MA_STYLE = `
 // Cloudflare API でこの Worker の ACCESS(通常の変数)だけを書き換える
 // 既存の bindings を取り直し、ACCESS だけ差し替える。Secret は keep_bindings で残す
 async function cfApi(env, path, init = {}) {
-  const r = await fetch('https://api.cloudflare.com/client/v4' + path, {
-    ...init,
-    headers: { authorization: 'Bearer ' + env.CF_API_TOKEN, 'content-type': 'application/json' }
-  });
+  const headers = { authorization: 'Bearer ' + env.CF_API_TOKEN };
+  // JSON で送るときだけ Content-Type を付ける(FormData の場合は fetch が境界付きで自動設定する)
+  if (typeof init.body === 'string') headers['content-type'] = 'application/json';
+  const r = await fetch('https://api.cloudflare.com/client/v4' + path, { ...init, headers });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || j.success === false) {
     throw new Error((j.errors && j.errors[0] && j.errors[0].message) || ('Cloudflare API HTTP ' + r.status));
@@ -210,10 +210,10 @@ async function setAccessVar(env, value) {
     (b) => b.type !== 'secret_text' && !(b.type === 'plain_text' && b.name === 'ACCESS')
   );
   bindings.push({ type: 'plain_text', name: 'ACCESS', text: value });
-  await cfApi(env, base, {
-    method: 'PATCH',
-    body: JSON.stringify({ bindings, keep_bindings: ['secret_text'] })
-  });
+  // 設定の変更は multipart/form-data で、"settings" というパートに JSON を入れて送る
+  const form = new FormData();
+  form.append('settings', new Blob([JSON.stringify({ bindings, keep_bindings: ['secret_text'] })], { type: 'application/json' }));
+  await cfApi(env, base, { method: 'PATCH', body: form });
 }
 
 async function handleMa(request, env, url) {
