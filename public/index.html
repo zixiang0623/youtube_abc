@@ -982,6 +982,18 @@ $('#keyForm').addEventListener('submit', async e => {
   }
 });
 
+/* ---------- ACCESS の監視(1分ごと) ---------- */
+// メンテナンスになったら再読み込みして、メンテナンス画面を表示させる
+async function checkAccess(){
+  try{
+    const r = await fetch('/api/status', { cache: 'no-store' });
+    if (!r.ok) return;
+    const j = await r.json();
+    if (j.maintenance) location.reload();
+  }catch(e){}
+}
+setInterval(checkAccess, 60000);
+
 /* ---------- init ---------- */
 refreshKeyBadge();
 renderHistory();

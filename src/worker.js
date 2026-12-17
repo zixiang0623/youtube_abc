@@ -54,8 +54,23 @@ const MAINTENANCE_HTML = `<!doctype html>
   <h1>メンテナンス中です</h1>
   <p>ただいまサービスを停止しています。再開までしばらくお待ちください。</p>
 </main>
+<script>
+// 1分ごとに状態を確認し、メンテナンスが終わっていたら再読み込みする
+setInterval(async () => {
+  try {
+    const r = await fetch('/api/status', { cache: 'no-store' });
+    if (!r.ok) return;
+    const j = await r.json();
+    if (!j.maintenance) location.reload();
+  } catch (e) {}
+}, 60000);
+</script>
 </body>
 </html>`;
+
+function isMaintenance(env) {
+  return String(env.ACCESS ?? '').trim() === '0';
+}
 
 function maintenance(request) {
   const url = new URL(request.url);
@@ -79,8 +94,10 @@ function pick(url, keys) {
 
 export default {
   async fetch(request, env) {
-    if (String(env.ACCESS ?? '').trim() === '0') return maintenance(request);
     const url = new URL(request.url);
+    // 状態確認用(メンテナンス中でも応答する)
+    if (url.pathname === '/api/status') return json({ maintenance: isMaintenance(env) });
+    if (isMaintenance(env)) return maintenance(request);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
 
     if (!env.YouTube_API || !env.API_Password) {
