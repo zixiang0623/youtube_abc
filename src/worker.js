@@ -28,6 +28,46 @@ function checkPassword(request, env) {
   return safeEqual(given, env.API_Password);
 }
 
+// 変数 ACCESS が 0 のときはメンテナンス表示にする(未設定・それ以外の値は通常どおり)
+const MAINTENANCE_HTML = `<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>メンテナンス中 | YouTubeサーチブログ</title>
+<style>
+  :root { color-scheme: light dark; --bg: oklch(0.968 0.006 250); --ink: oklch(0.21 0.02 255); --muted: oklch(0.5 0.02 255); --accent: oklch(0.5 0.21 264); }
+  @media (prefers-color-scheme: dark) { :root { --bg: oklch(0.17 0.01 255); --ink: oklch(0.95 0.005 255); --muted: oklch(0.72 0.015 255); --accent: oklch(0.74 0.14 264); } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: var(--bg); color: var(--ink);
+    font-family: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif; text-align: center; }
+  main { max-width: 420px; }
+  svg { color: var(--accent); margin-bottom: 16px; }
+  h1 { margin: 0 0 12px; font-size: 1.5rem; letter-spacing: -.01em; }
+  p { margin: 0; color: var(--muted); line-height: 1.8; }
+</style>
+</head>
+<body>
+<main>
+  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+  <h1>メンテナンス中です</h1>
+  <p>ただいまサービスを停止しています。再開までしばらくお待ちください。</p>
+</main>
+</body>
+</html>`;
+
+function maintenance(request) {
+  const url = new URL(request.url);
+  const headers = { 'cache-control': 'no-store', 'retry-after': '3600', 'x-robots-tag': 'noindex' };
+  if (url.pathname.startsWith('/api/')) {
+    return new Response(JSON.stringify({ error: { message: 'メンテナンス中です', reason: 'maintenance', errors: [{ reason: 'maintenance' }] } }), {
+      status: 503, headers: { ...headers, 'content-type': 'application/json; charset=utf-8' }
+    });
+  }
+  return new Response(MAINTENANCE_HTML, { status: 503, headers: { ...headers, 'content-type': 'text/html; charset=utf-8' } });
+}
+
 function pick(url, keys) {
   const p = new URLSearchParams();
   for (const k of keys) {
@@ -39,6 +79,7 @@ function pick(url, keys) {
 
 export default {
   async fetch(request, env) {
+    if (String(env.ACCESS ?? '').trim() === '0') return maintenance(request);
     const url = new URL(request.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
 

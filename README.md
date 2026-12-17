@@ -16,6 +16,12 @@ YouTube 動画をキーワードで検索し、埋め込みプレーヤーで再
 
 YouTube の API キーはブラウザに届きません。URL を貼り付けての再生はパスワード不要です。
 
+## Cloudflare の変数
+
+| 名前 | 役割 |
+| --- | --- |
+| `ACCESS` | `0` にするとサイト全体がメンテナンス表示になり、API も停止します。それ以外(未設定を含む)は通常どおり使えます |
+
 ## Cloudflare の変数(必須)
 
 Workers & Pages → このプロジェクト → Settings → Variables and Secrets に、次の 2 つを追加してください(Secret 推奨)。
