@@ -6,6 +6,20 @@ YouTube 動画をキーワードで検索し、埋め込みプレーヤーで再
 - 中継: `src/worker.js`(`/api/*` を受け、YouTube Data API へ中継)
 - 配信: Cloudflare Workers(`wrangler.jsonc`)
 
+## メンテナンス切替ページ(/Ma)
+
+`/Ma` を開くと、パスワード入力画面が出ます。ログインすると、赤いボタンが1つだけ表示されます。押すと `ACCESS` が `0`（メンテナンス）と `1`（公開）で切り替わります。メンテナンス中も `/Ma` は使えます。
+
+追加で設定する変数:
+
+| 名前 | 種類 | 役割 |
+| --- | --- | --- |
+| `MA` | Secret | `/Ma` にログインするためのパスワード |
+| `CF_ACCOUNT_ID` | Variable | Cloudflare のアカウント ID |
+| `CF_API_TOKEN` | Secret | Workers Scripts の編集権限を持つ API トークン（この Worker の設定だけに使う） |
+
+切り替えは Cloudflare API で `ACCESS` を書き換えます。反映まで少し時間がかかることがあります。
+
 ## 利用規約
 
 規約は `public/terms.md` の 1 ファイル（Markdown）にまとめています。初回アクセス時に同意しないと、検索や再生はできません。同意の記録は `yt.terms` としてブラウザに保存されます。規約を改定したときは、`public/index.html` の `TERMS_VERSION` の番号を上げると、次回から再度同意が求められます。

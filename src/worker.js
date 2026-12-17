@@ -83,6 +83,172 @@ function maintenance(request) {
   return new Response(MAINTENANCE_HTML, { status: 503, headers: { ...headers, 'content-type': 'text/html; charset=utf-8' } });
 }
 
+// ---- /Ma: メンテナンス切替ページ ----
+// 必要な変数: MA(ログイン用パスワード), CF_ACCOUNT_ID, CF_API_TOKEN(Workers Scripts の編集権限)
+const MA_PATH = '/Ma';
+const MA_COOKIE = 'ma_session';
+const SCRIPT_NAME = 'youtube-abc';
+
+const htmlHeaders = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' };
+const htmlResponse = (html, status = 200) => new Response(html, { status, headers: htmlHeaders });
+
+function isOpen(env) {
+  return String(env.ACCESS ?? '').trim() !== '0';
+}
+
+async function sha256Hex(text) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function getCookie(request, name) {
+  const cookies = request.headers.get('cookie') || '';
+  const hit = cookies.split(/;\s*/).find((c) => c.startsWith(name + '='));
+  return hit ? decodeURIComponent(hit.slice(name.length + 1)) : '';
+}
+
+async function maSessionToken(env) {
+  return sha256Hex('ma-session:' + env.MA);
+}
+
+async function isMaLoggedIn(request, env) {
+  const got = getCookie(request, MA_COOKIE);
+  return got !== '' && safeEqual(got, await maSessionToken(env));
+}
+
+function maLoginPage(error = '') {
+  return `<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>ログイン</title>
+<style>${MA_STYLE}</style></head>
+<body><main>
+  <h1>メンテナンス切替</h1>
+  <form method="post" action="${MA_PATH}/login" class="ma-form">
+    <label for="pw">パスワード</label>
+    <input id="pw" name="password" type="password" autocomplete="current-password" required autofocus>
+    <button type="submit" class="ma-sub">ログイン</button>
+    ${error ? `<p class="ma-err">${error}</p>` : ''}
+  </form>
+</main></body></html>`;
+}
+
+function maControlPage(env) {
+  const open = isOpen(env);
+  const status = open ? '公開中（ACCESS = 1）' : 'メンテナンス中（ACCESS = 0）';
+  const label = open ? 'メンテナンスにする' : 'メンテナンスを解除する';
+  return `<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>メンテナンス切替</title>
+<style>${MA_STYLE}</style></head>
+<body><main>
+  <h1>メンテナンス切替</h1>
+  <p class="ma-status">現在: ${status}</p>
+  <button id="maToggle" type="button" class="ma-red">${label}</button>
+  <p id="maMsg" class="ma-msg" role="status" aria-live="polite"></p>
+</main>
+<script>
+document.getElementById('maToggle').addEventListener('click', async function () {
+  var btn = this;
+  var msg = document.getElementById('maMsg');
+  btn.disabled = true;
+  msg.textContent = '切り替えています…';
+  try {
+    var r = await fetch('${MA_PATH}/toggle', { method: 'POST', cache: 'no-store' });
+    var j = await r.json();
+    if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
+    msg.textContent = '切り替えました。反映まで少しお待ちください。';
+    setTimeout(function () { location.reload(); }, 2000);
+  } catch (e) {
+    msg.textContent = '切り替えに失敗しました: ' + e.message;
+    btn.disabled = false;
+  }
+});
+</script>
+</body></html>`;
+}
+
+const MA_STYLE = `
+  :root { color-scheme: light dark; --bg: oklch(0.968 0.006 250); --panel: oklch(1 0 0); --ink: oklch(0.21 0.02 255); --muted: oklch(0.5 0.02 255); --line: oklch(0.91 0.008 250); }
+  @media (prefers-color-scheme: dark) { :root { --bg: oklch(0.17 0.01 255); --panel: oklch(0.215 0.012 255); --ink: oklch(0.95 0.005 255); --muted: oklch(0.72 0.015 255); --line: oklch(0.3 0.012 255); } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: var(--bg); color: var(--ink);
+    font-family: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif; }
+  main { width: min(360px, 100%); text-align: center; }
+  h1 { margin: 0 0 16px; font-size: 1.3rem; }
+  .ma-status { color: var(--muted); margin: 0 0 24px; }
+  .ma-red { width: 100%; height: 56px; border: 0; border-radius: 14px; background: oklch(0.55 0.22 27); color: #fff; font: inherit; font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+  .ma-red:hover { filter: brightness(1.06); }
+  .ma-red:disabled { opacity: .5; cursor: wait; }
+  .ma-msg { min-height: 1.6em; color: var(--muted); font-size: .9rem; margin: 16px 0 0; }
+  .ma-form { display: grid; gap: 10px; text-align: left; }
+  .ma-form label { font-size: .9rem; color: var(--muted); }
+  .ma-form input { height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; }
+  .ma-sub { height: 44px; border: 0; border-radius: 10px; background: var(--ink); color: var(--bg); font: inherit; cursor: pointer; }
+  .ma-err { color: oklch(0.55 0.2 27); margin: 0; font-size: .9rem; }
+`;
+
+// Cloudflare API でこの Worker の ACCESS(通常の変数)だけを書き換える
+// 既存の bindings を取り直し、ACCESS だけ差し替える。Secret は keep_bindings で残す
+async function cfApi(env, path, init = {}) {
+  const r = await fetch('https://api.cloudflare.com/client/v4' + path, {
+    ...init,
+    headers: { authorization: 'Bearer ' + env.CF_API_TOKEN, 'content-type': 'application/json' }
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.success === false) {
+    throw new Error((j.errors && j.errors[0] && j.errors[0].message) || ('Cloudflare API HTTP ' + r.status));
+  }
+  return j.result;
+}
+
+async function setAccessVar(env, value) {
+  const base = `/accounts/${env.CF_ACCOUNT_ID}/workers/scripts/${SCRIPT_NAME}/settings`;
+  const current = await cfApi(env, base);
+  // bindings が取れなければ中止する(取れていない状態で書くと、ASSETS などが消えるため)
+  if (!current || !Array.isArray(current.bindings)) {
+    throw new Error('現在の設定を取得できなかったため、変更を中止しました');
+  }
+  const bindings = current.bindings.filter(
+    (b) => b.type !== 'secret_text' && !(b.type === 'plain_text' && b.name === 'ACCESS')
+  );
+  bindings.push({ type: 'plain_text', name: 'ACCESS', text: value });
+  await cfApi(env, base, {
+    method: 'PATCH',
+    body: JSON.stringify({ bindings, keep_bindings: ['secret_text'] })
+  });
+}
+
+async function handleMa(request, env, url) {
+  if (!env.MA) return htmlResponse('<p>変数 MA が設定されていません。</p>', 500);
+
+  if (url.pathname === MA_PATH && request.method === 'GET') {
+    return htmlResponse((await isMaLoggedIn(request, env)) ? maControlPage(env) : maLoginPage());
+  }
+  if (url.pathname === MA_PATH + '/login' && request.method === 'POST') {
+    const form = await request.formData();
+    const pw = String(form.get('password') || '');
+    if (!safeEqual(pw, env.MA)) return htmlResponse(maLoginPage('パスワードが違います'), 401);
+    const token = await maSessionToken(env);
+    return new Response(null, {
+      status: 303,
+      headers: {
+        location: MA_PATH,
+        'set-cookie': `${MA_COOKIE}=${token}; Path=${MA_PATH}; HttpOnly; Secure; SameSite=Strict; Max-Age=86400`,
+        'cache-control': 'no-store'
+      }
+    });
+  }
+  if (url.pathname === MA_PATH + '/toggle' && request.method === 'POST') {
+    if (!(await isMaLoggedIn(request, env))) return fail(401, 'ログインが必要です', 'unauthorized');
+    const next = isOpen(env) ? '0' : '1';
+    try {
+      await setAccessVar(env, next);
+    } catch (e) {
+      return fail(502, e.message, 'cloudflareApi');
+    }
+    return json({ ok: true, access: next });
+  }
+  return htmlResponse('<p>見つかりません</p>', 404);
+}
+
 function pick(url, keys) {
   const p = new URLSearchParams();
   for (const k of keys) {
@@ -95,6 +261,7 @@ function pick(url, keys) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === MA_PATH || url.pathname.startsWith(MA_PATH + '/')) return handleMa(request, env, url);
     // 状態確認用(メンテナンス中でも応答する)
     if (url.pathname === '/api/status') return json({ maintenance: isMaintenance(env) });
     if (isMaintenance(env)) return maintenance(request);
