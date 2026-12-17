@@ -1,6 +1,6 @@
 {
   "name": "youtube-abc",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "private": true,
   "description": "YouTube動画を検索して埋め込みプレーヤーで再生する単一HTMLページ (Cloudflare Workers)",
   "scripts": {
