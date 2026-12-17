@@ -83,9 +83,9 @@ function maintenance(request) {
   return new Response(MAINTENANCE_HTML, { status: 503, headers: { ...headers, 'content-type': 'text/html; charset=utf-8' } });
 }
 
-// ---- /Ma: メンテナンス切替ページ ----
+// ---- /ma: メンテナンス切替ページ ----
 // 必要な変数: MA(ログイン用パスワード), CF_ACCOUNT_ID, CF_API_TOKEN(Workers Scripts の編集権限)
-const MA_PATH = '/Ma';
+const MA_PATH = '/ma';
 const MA_COOKIE = 'ma_session';
 const SCRIPT_NAME = 'youtube-abc';
 
