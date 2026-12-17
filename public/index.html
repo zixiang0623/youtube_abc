@@ -166,7 +166,11 @@ button,input{font:inherit;color:inherit}
 .tgate-card{width:min(720px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;gap:12px;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 30px 80px -20px oklch(0.15 0.05 260 / .5)}
 .tgate-card h2{margin:0;font-size:1.15rem}
 .tgate-card p{margin:0;color:var(--muted);font-size:.92rem}
-.tgate-frame{flex:1;min-height:180px;width:100%;border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg)}
+.tgate-terms{flex:1;min-height:180px;overflow-y:auto;padding:12px 16px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg);font-size:.92rem;line-height:1.85;color:var(--ink);overscroll-behavior:contain}
+.tgate-terms h1,.tgate-terms h2{margin:0 0 .5em;font-size:1rem;line-height:1.5}
+.tgate-terms h2{margin-top:1.2em;padding-left:10px;border-left:4px solid var(--accent)}
+.tgate-terms p{margin:0 0 .9em;color:var(--ink);font-size:.92rem}
+.tgate-terms ol,.tgate-terms ul{margin:0 0 .9em;padding-left:1.4em}
 .tgate-check{display:flex;align-items:center;gap:8px;font-size:.92rem;cursor:pointer}
 .tgate-check input{width:18px;height:18px;accent-color:var(--accent);margin:0}
 .tgate-actions{display:flex;justify-content:flex-end}
@@ -237,7 +241,7 @@ dialog .note{padding:10px 0 0}
   <div class="tgate-card">
     <h2 id="tgTitle">利用規約への同意</h2>
     <p>このページを使うには、利用規約に同意してください。下の規約を読んでから、チェックを入れてください。</p>
-    <iframe class="tgate-frame" src="/terms.html" title="利用規約"></iframe>
+    <div class="tgate-terms" id="termsBody" tabindex="0" aria-label="利用規約"><p>読み込み中…</p></div>
     <label class="tgate-check"><input type="checkbox" id="termsCheck"> 利用規約に同意します</label>
     <div class="tgate-actions"><button type="button" class="btn primary tall" id="termsAgree" disabled>同意して始める</button></div>
   </div>
@@ -1029,6 +1033,57 @@ function openTerms(){
   setAppInert(true);
   termsCheck.checked = false;
   termsAgree.disabled = true;
+  loadTerms();
+}
+// 規約(terms.md)を読み込み、Markdownを簡単に表示用HTMLへ変換する
+let termsLoaded = false;
+function renderMarkdown(src){
+  const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const inline = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  const out = [];
+  let listTag = null;
+  let para = [];
+  const flushPara = () => { if (para.length){ out.push('<p>' + inline(para.join(' ')) + '</p>'); para = []; } };
+  const closeList = () => { if (listTag){ out.push('</' + listTag + '>'); listTag = null; } };
+  for (const raw of src.split('\n')){
+    const line = raw.trim();
+    let m;
+    if (!line){ flushPara(); closeList(); continue; }
+    if ((m = /^(#{1,3})\s+(.*)$/.exec(line))){
+      flushPara(); closeList();
+      const lv = m[1].length;
+      out.push('<h' + lv + '>' + inline(m[2]) + '</h' + lv + '>');
+      continue;
+    }
+    if ((m = /^\d+\.\s+(.*)$/.exec(line))){
+      flushPara();
+      if (listTag !== 'ol'){ closeList(); out.push('<ol>'); listTag = 'ol'; }
+      out.push('<li>' + inline(m[1]) + '</li>');
+      continue;
+    }
+    if ((m = /^[-*]\s+(.*)$/.exec(line))){
+      flushPara();
+      if (listTag !== 'ul'){ closeList(); out.push('<ul>'); listTag = 'ul'; }
+      out.push('<li>' + inline(m[1]) + '</li>');
+      continue;
+    }
+    closeList();
+    para.push(line);
+  }
+  flushPara(); closeList();
+  return out.join('\n');
+}
+async function loadTerms(){
+  if (termsLoaded) return;
+  const box = $('#termsBody');
+  try{
+    const r = await fetch('/terms.md', { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    box.innerHTML = renderMarkdown(await r.text());
+    termsLoaded = true;
+  }catch(e){
+    box.textContent = '利用規約を読み込めませんでした。ページを再読み込みしてください。';
+  }
 }
 termsCheck.addEventListener('change', () => { termsAgree.disabled = !termsCheck.checked; });
 termsAgree.addEventListener('click', () => {
