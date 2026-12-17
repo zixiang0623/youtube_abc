@@ -37,6 +37,8 @@ Workers & Pages → このプロジェクト → Settings → Variables and Secr
 
 名前は大文字小文字も含めて一致させてください。
 
+`wrangler.jsonc` の `keep_vars: true` は、デプロイのたびにダッシュボードで設定した変数（`ACCESS` など）が消えないようにするための設定です。この設定を消さないでください。
+
 ## ローカルで動かす
 
 `.dev.vars`(git には入りません)に次を書いて `npx wrangler dev` を実行します。
