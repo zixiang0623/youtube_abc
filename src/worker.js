@@ -35,7 +35,7 @@ const MAINTENANCE_HTML = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>メンテナンス中 | YouTubeサーチブログ</title>
+<title>メンテナンス中</title>
 <style>
   :root { color-scheme: light dark; --bg: oklch(0.968 0.006 250); --ink: oklch(0.21 0.02 255); --muted: oklch(0.5 0.02 255); --accent: oklch(0.5 0.21 264); }
   @media (prefers-color-scheme: dark) { :root { --bg: oklch(0.17 0.01 255); --ink: oklch(0.95 0.005 255); --muted: oklch(0.72 0.015 255); --accent: oklch(0.74 0.14 264); } }
