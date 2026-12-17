@@ -174,13 +174,15 @@ const MA_STYLE = `
   main { width: min(360px, 100%); text-align: center; }
   h1 { margin: 0 0 16px; font-size: 1.3rem; }
   .ma-status { color: var(--muted); margin: 0 0 24px; }
-  .ma-red { display: block; width: 100%; height: 56px; padding: 0 20px; border: 0; border-radius: 10px; cursor: pointer;
-    background: #d32f2f; color: #fff; font: inherit; font-size: 1.05rem; font-weight: 700; letter-spacing: .02em;
-    box-shadow: 0 4px 0 #9a1f1f, 0 8px 16px -6px rgb(211 47 47 / .55);
+  /* myinstants のサウンドボタンに合わせた見た目: 色付きの円 + 下の影 + 押すと沈む */
+  .ma-red { display: block; width: 180px; height: 180px; margin: 0 auto; padding: 0 18px; border: 0; border-radius: 50%; cursor: pointer;
+    background: #FF324F; color: #fff; font: inherit; font-size: 1rem; font-weight: 700; line-height: 1.35; letter-spacing: .02em;
+    box-shadow: 0 12px 0 #b81e38, 0 18px 24px -8px rgb(255 50 79 / .6), inset 0 6px 10px rgb(255 255 255 / .35);
     transition: transform .08s ease, box-shadow .08s ease, filter .15s ease; }
   .ma-red:hover:not(:disabled) { filter: brightness(1.05); }
-  .ma-red:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 #9a1f1f, 0 3px 8px -4px rgb(211 47 47 / .5); }
-  .ma-red:focus-visible { outline: 3px solid #d32f2f; outline-offset: 4px; }
+  .ma-red:active:not(:disabled) { transform: translateY(10px);
+    box-shadow: 0 2px 0 #b81e38, 0 6px 10px -6px rgb(255 50 79 / .5), inset 0 6px 10px rgb(255 255 255 / .35); }
+  .ma-red:focus-visible { outline: 3px solid #FF324F; outline-offset: 8px; }
   .ma-red:disabled { opacity: .55; cursor: wait; }
   .ma-msg { min-height: 1.6em; color: var(--muted); font-size: .9rem; margin: 16px 0 0; }
   .ma-form { display: grid; gap: 10px; text-align: left; }
