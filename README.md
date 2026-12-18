@@ -25,14 +25,9 @@ YouTube 動画をキーワードで検索し、埋め込みプレーヤーで再
 動画を再生すると、ID・タイトル・チャンネル名・日時を KV に保存します（保存期間 90 日）。閲覧は `/ma/history`（ログイン後）で行えます。
 
 セットアップ:
-1. Cloudflare で KV の名前空間を作成する（例: `youtube-abc-history`）
-2. `wrangler.jsonc` に次を追加する（`id` は作成した名前空間の ID）:
+設定済み: KV の名前空間 `youtube-abc-history`（ID `517b0e1967f042d99d80bd44e11a096c`）を `wrangler.jsonc` の `kv_namespaces` にバインドしています（バインド名 `HISTORY`）。
 
-```jsonc
-"kv_namespaces": [{ "binding": "HISTORY", "id": "ここに作成したKVのID" }],
-```
-
-KV がまだ設定されていない場合、履歴は保存されず、`/ma/history` に案内が出ます。
+別の KV に変えるときは、`wrangler.jsonc` の `id` を書き換えてください。
 
 ## 利用規約
 

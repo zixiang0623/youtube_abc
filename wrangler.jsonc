@@ -3,6 +3,9 @@
   "name": "youtube-abc",
   "main": "src/worker.js",
   "keep_vars": true,
+  "kv_namespaces": [
+    { "binding": "HISTORY", "id": "517b0e1967f042d99d80bd44e11a096c" }
+  ],
   "compatibility_date": "2025-09-01",
   "assets": {
     "directory": "./public",
