@@ -143,6 +143,7 @@ function maControlPage(env) {
   <p class="ma-status">現在: ${status}</p>
   <button id="maToggle" type="button" class="ma-red">${label}</button>
   <p id="maMsg" class="ma-msg" role="status" aria-live="polite"></p>
+  <p class="ma-link"><a href="${MA_PATH}/history">視聴履歴を見る</a></p>
 </main>
 <script>
 document.getElementById('maToggle').addEventListener('click', async function () {
@@ -229,6 +230,10 @@ async function handleMa(request, env, url) {
   if (url.pathname === MA_PATH && request.method === 'GET') {
     return htmlResponse((await isMaLoggedIn(request, env)) ? maControlPage(env) : maLoginPage());
   }
+  if (url.pathname === MA_PATH + '/history' && request.method === 'GET') {
+    if (!(await isMaLoggedIn(request, env))) return htmlResponse(maLoginPage());
+    return htmlResponse(await maHistoryPage(env));
+  }
   if (url.pathname === MA_PATH + '/login' && request.method === 'POST') {
     const form = await request.formData();
     const pw = String(form.get('password') || '');
@@ -256,6 +261,62 @@ async function handleMa(request, env, url) {
   return htmlResponse('<p>見つかりません</p>', 404);
 }
 
+// ---- 視聴履歴(KV: HISTORY) ----
+// 保存期間は90日。キーは「新しい順に並ぶ」ように時刻を反転させて付ける
+const HISTORY_TTL = 60 * 60 * 24 * 90;
+
+const escHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function handleHistoryPost(request, env) {
+  if (!env.HISTORY) return fail(500, '視聴履歴の保存先(KV: HISTORY)が設定されていません', 'misconfigured');
+  let body;
+  try {
+    body = await request.json();
+  } catch (e) {
+    return fail(400, 'JSON が不正です', 'badRequest');
+  }
+  const id = typeof body.id === 'string' && /^[\w-]{11}$/.test(body.id) ? body.id : '';
+  if (!id) return fail(400, 'id が不正です', 'badRequest');
+  const clip = (v, n) => String(v ?? '').slice(0, n);
+  const entry = { id, title: clip(body.title, 200), channel: clip(body.channel, 100), at: new Date().toISOString() };
+  const key = 'h:' + String(9999999999999 - Date.now()).padStart(13, '0') + ':' + crypto.randomUUID();
+  await env.HISTORY.put(key, JSON.stringify(entry), { expirationTtl: HISTORY_TTL });
+  return json({ ok: true });
+}
+
+async function maHistoryPage(env) {
+  let inner;
+  if (!env.HISTORY) {
+    inner = '<p class="ma-status">視聴履歴の保存先(KV: HISTORY)が設定されていません。</p>';
+  } else {
+    const list = await env.HISTORY.list({ prefix: 'h:', limit: 200 });
+    const items = await Promise.all(list.keys.map((k) => env.HISTORY.get(k.name, 'json')));
+    const rows = items.filter(Boolean).map((e) => `<tr>
+        <td>${escHtml(new Date(e.at).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' }))}</td>
+        <td><a href="https://www.youtube.com/watch?v=${encodeURIComponent(e.id)}" target="_blank" rel="noopener noreferrer">${escHtml(e.title || e.id)}</a></td>
+        <td>${escHtml(e.channel || '')}</td>
+      </tr>`).join('');
+    inner = `<table class="ma-table"><thead><tr><th>日時 (JST)</th><th>動画</th><th>チャンネル</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="3">履歴はまだありません</td></tr>'}</tbody></table>
+      <p class="ma-back"><a href="${MA_PATH}">切り替えページに戻る</a></p>`;
+  }
+  return `<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>視聴履歴</title>
+<style>${MA_STYLE}
+  main.ma-wide { width: min(960px, 100%); text-align: left; }
+  .ma-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  .ma-table th, .ma-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .ma-table th { text-align: left; color: var(--muted); font-weight: 600; }
+  .ma-table a { color: inherit; }
+  .ma-back, .ma-link { margin-top: 16px; font-size: .9rem; }
+  .ma-link a { color: var(--muted); }
+</style></head>
+<body><main class="ma-wide">
+  <h1>視聴履歴</h1>
+  ${inner}
+</main></body></html>`;
+}
+
 function pick(url, keys) {
   const p = new URLSearchParams();
   for (const k of keys) {
@@ -274,6 +335,10 @@ export default {
     if (isMaintenance(env)) return maintenance(request);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
 
+    if (url.pathname === '/api/history') {
+      if (request.method !== 'POST') return fail(405, 'POST のみ対応しています', 'methodNotAllowed');
+      return handleHistoryPost(request, env);
+    }
     if (!env.YouTube_API || !env.API_Password) {
       return fail(500, 'サーバーの設定が不足しています(YouTube_API / API_Password)', 'misconfigured');
     }

@@ -20,6 +20,20 @@ YouTube 動画をキーワードで検索し、埋め込みプレーヤーで再
 
 切り替えは Cloudflare API で `ACCESS` を書き換えます。反映まで少し時間がかかることがあります。
 
+## 視聴履歴(KV)
+
+動画を再生すると、ID・タイトル・チャンネル名・日時を KV に保存します（保存期間 90 日）。閲覧は `/ma/history`（ログイン後）で行えます。
+
+セットアップ:
+1. Cloudflare で KV の名前空間を作成する（例: `youtube-abc-history`）
+2. `wrangler.jsonc` に次を追加する（`id` は作成した名前空間の ID）:
+
+```jsonc
+"kv_namespaces": [{ "binding": "HISTORY", "id": "ここに作成したKVのID" }],
+```
+
+KV がまだ設定されていない場合、履歴は保存されず、`/ma/history` に案内が出ます。
+
 ## 利用規約
 
 規約は `public/terms.md` の 1 ファイル（Markdown）にまとめています。初回アクセス時に同意しないと、検索や再生はできません。同意の記録は `yt.terms` としてブラウザに保存されます。規約を改定したときは、`public/index.html` の `TERMS_VERSION` の番号を上げると、次回から再度同意が求められます。
