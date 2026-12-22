@@ -160,6 +160,11 @@ button,input{font:inherit;color:inherit}
 .ypanel-body h3:first-child{margin-top:0}
 .ypanel-body p{margin:0 0 1em}
 
+/* プレーヤー直下の広告枠(IDが未設定の間は表示しない) */
+.ad-slot{margin-top:14px;min-height:0;text-align:center}
+.ad-slot[hidden]{display:none}
+.ad-slot ins{display:block}
+
 /* 利用規約への同意画面 */
 .tgate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:color-mix(in oklch,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .tgate[hidden]{display:none}
@@ -273,6 +278,9 @@ dialog .note{padding:10px 0 0}
         <p id="stageErrorText"></p>
         <a id="errLink" class="btn" target="_blank" rel="noopener noreferrer"><span data-icon="external-link" data-size="16"></span>YouTube で開く</a>
       </div>
+    </div>
+    <div class="ad-slot" id="adSlot" hidden>
+      <ins class="adsbygoogle" style="display:block" data-ad-format="auto" data-full-width-responsive="true"></ins>
     </div>
     <div class="meta" id="meta" hidden>
       <h2 id="vTitle"></h2>
@@ -1033,9 +1041,29 @@ async function checkAccess(){
 }
 setInterval(checkAccess, 60000);
 
+/* ---------- 広告(AdSense) ---------- */
+// 広告の ID を入れると、プレーヤーの直下に広告を表示する。空のあいだは何も表示しない
+const AD_CLIENT = '';   // 例: 'ca-pub-1234567890123456'
+const AD_SLOT = '';     // 例: '1234567890'
+function loadAd(){
+  if (!AD_CLIENT || !AD_SLOT) return;
+  const slot = $('#adSlot');
+  const ins = slot.querySelector('ins');
+  ins.dataset.adClient = AD_CLIENT;
+  ins.dataset.adSlot = AD_SLOT;
+  slot.hidden = false;
+  const s = document.createElement('script');
+  s.async = true;
+  s.crossOrigin = 'anonymous';
+  s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(AD_CLIENT);
+  document.head.appendChild(s);
+  (window.adsbygoogle = window.adsbygoogle || []).push({});
+}
+loadAd();
+
 /* ---------- 利用規約への同意 ---------- */
 // 規約を改定したときは、この番号を変えると再度同意が必要になる
-const TERMS_VERSION = '1.1';
+const TERMS_VERSION = '1.2';
 const termsGate = $('#termsGate');
 const termsCheck = $('#termsCheck');
 const termsAgree = $('#termsAgree');
