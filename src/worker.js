@@ -131,39 +131,17 @@ function maLoginPage(error = '') {
 </main></body></html>`;
 }
 
-function maControlPage(env) {
+async function maControlPage(request, env) {
   const open = isOpen(env);
   const status = open ? '公開中（ACCESS = 1）' : 'メンテナンス中（ACCESS = 0）';
   const label = open ? 'メンテナンスにする' : 'メンテナンスを解除する';
-  return `<!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>メンテナンス切替</title>
-<style>${MA_STYLE}</style></head>
-<body><main>
-  <h1>メンテナンス切替</h1>
-  <p class="ma-status">現在: ${status}</p>
-  <button id="maToggle" type="button" class="ma-red">${label}</button>
-  <p id="maMsg" class="ma-msg" role="status" aria-live="polite"></p>
-  <p class="ma-link"><a href="${MA_PATH}/history">視聴履歴を見る</a></p>
-</main>
-<script>
-document.getElementById('maToggle').addEventListener('click', async function () {
-  var btn = this;
-  var msg = document.getElementById('maMsg');
-  btn.disabled = true;
-  msg.textContent = '切り替えています…';
-  try {
-    var r = await fetch('${MA_PATH}/toggle', { method: 'POST', cache: 'no-store' });
-    var j = await r.json();
-    if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
-    msg.textContent = '切り替えました。反映まで少しお待ちください。';
-    setTimeout(function () { location.reload(); }, 2000);
-  } catch (e) {
-    msg.textContent = '切り替えに失敗しました: ' + e.message;
-    btn.disabled = false;
-  }
-});
-</script>
-</body></html>`;
+  const res = await env.ASSETS.fetch(new Request(new URL('/ma.html', request.url)));
+  if (!res.ok) throw new Error('ma.html を読み込めませんでした');
+  return (await res.text())
+    .replaceAll('{{STYLE}}', MA_STYLE)
+    .replaceAll('{{STATUS}}', status)
+    .replaceAll('{{LABEL}}', label)
+    .replaceAll('{{MA_PATH}}', MA_PATH);
 }
 
 const MA_STYLE = `
@@ -228,7 +206,8 @@ async function handleMa(request, env, url) {
   if (!env.MA) return htmlResponse('<p>変数 MA が設定されていません。</p>', 500);
 
   if (url.pathname === MA_PATH && request.method === 'GET') {
-    return htmlResponse((await isMaLoggedIn(request, env)) ? maControlPage(env) : maLoginPage());
+    if (!(await isMaLoggedIn(request, env))) return htmlResponse(maLoginPage());
+    return htmlResponse(await maControlPage(request, env));
   }
   if (url.pathname === MA_PATH + '/history' && request.method === 'GET') {
     if (!(await isMaLoggedIn(request, env))) return htmlResponse(maLoginPage());

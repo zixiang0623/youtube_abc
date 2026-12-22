@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>メンテナンス切替</title>
+<style>{{STYLE}}</style></head>
+<body><main>
+  <h1>メンテナンス切替</h1>
+  <p class="ma-status">現在: {{STATUS}}</p>
+  <button id="maToggle" type="button" class="ma-red">{{LABEL}}</button>
+  <p id="maMsg" class="ma-msg" role="status" aria-live="polite"></p>
+  <p class="ma-link"><a href="{{MA_PATH}}/history">視聴履歴を見る</a></p>
+</main>
+<script>
+document.getElementById('maToggle').addEventListener('click', async function () {
+  var btn = this;
+  var msg = document.getElementById('maMsg');
+  btn.disabled = true;
+  msg.textContent = '切り替えています…';
+  try {
+    var r = await fetch('{{MA_PATH}}/toggle', { method: 'POST', cache: 'no-store' });
+    var j = await r.json();
+    if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
+    msg.textContent = '切り替えました。反映まで少しお待ちください。';
+    setTimeout(function () { location.reload(); }, 2000);
+  } catch (e) {
+    msg.textContent = '切り替えに失敗しました: ' + e.message;
+    btn.disabled = false;
+  }
+});
+</script>
+</body></html>
